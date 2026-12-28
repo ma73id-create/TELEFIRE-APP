@@ -1,0 +1,8 @@
+{
+  "name": "Remix GPFIRE v3.0 — Foam \u0026 Hydraulic Design Calculator",
+  "description": "Dual-brand fire protection engineering suite for foam demand, hydraulic pressure loss, pump duty point, NFPA/UAE FLS references, BOQ (AED) Excel export, and desktop packaging.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

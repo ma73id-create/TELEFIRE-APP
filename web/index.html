@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPFIRE v3.0 — Foam &amp; Hydraulic Design Calculator</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --brand: #14532d;
+      --brand-hover: #166534;
+      --brand-tint: #ecfdf5;
+      --brand-border: #bbf7d0;
+      --danger: #b91c1c;
+      --radius: 8px;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body[data-brand="TEL"] {
+      --brand: #991b1b;
+      --brand-hover: #7f1d1d;
+      --brand-tint: #fef2f2;
+      --brand-border: #fecaca;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 2px solid var(--brand);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--brand);
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .brand-switcher {
+      display: flex;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: var(--radius);
+    }
+    .brand-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .brand-btn.active {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 130px;
+    }
+    .field.grow { flex: 1 1 200px; }
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--brand);
+      outline-offset: -1px;
+      border-color: var(--brand);
+    }
+
+    .btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .btn-danger:hover { background: #fef2f2; }
+
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .status-strong { color: var(--brand); font-weight: 600; }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .section-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .results-grid {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    .metric {
+      background: var(--brand-tint);
+      border: 1px solid var(--brand-border);
+      border-radius: 6px;
+      padding: 12px;
+    }
+    .metric-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .metric-value {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--brand);
+      margin-top: 4px;
+    }
+
+    .note-box {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+      font-size: 12px;
+      color: #334155;
+    }
+    td.num, th.num {
+      text-align: right;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    td input {
+      width: 100%;
+      padding: 5px 6px;
+      font-size: 12px;
+    }
+    td.num input {
+      text-align: right;
+      font-family: var(--mono);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    .print-only { display: none; }
+
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body { background: #ffffff; font-size: 11px; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .container { max-width: 100%; padding: 0; }
+      .section {
+        border: 1px solid #cbd5e1;
+        page-break-inside: avoid;
+        padding: 12px;
+        margin-bottom: 12px;
+      }
+      table {
+        table-layout: fixed;
+        width: 100%;
+      }
+      th, td {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        padding: 5px 6px;
+        font-size: 10px;
+      }
+      .print-header {
+        border-bottom: 2px solid var(--brand);
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+      }
+      .print-header h1 {
+        margin: 0;
+        font-size: 16px;
+        color: var(--brand);
+      }
+      .print-header p {
+        margin: 3px 0 0;
+        font-size: 11px;
+        color: #475569;
+      }
+    }
+  </style>
+</head>
+<body data-brand="GP">
+  <header class="topbar no-print">
+    <div>
+      <div class="brand-title" id="headerBrandName">GREEN PEN CONSULTANCY L.L.C.</div>
+      <div class="brand-sub" id="headerBrandRole">GPFIRE v3.0 — Foam &amp; Hydraulic Design Calculator</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <div class="brand-switcher" role="group" aria-label="Brand Identity Switcher">
+        <button type="button" class="brand-btn active" id="btnBrandGP">Green Pen Consultancy (GP-)</button>
+        <button type="button" class="brand-btn" id="btnBrandTEL">Tele Fire Electromechanical (TEL-)</button>
+      </div>
+      <button type="button" class="btn" id="btnPrintPdf">Print PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="print-only print-header">
+      <h1 id="printBrandName">GREEN PEN CONSULTANCY L.L.C.</h1>
+      <p id="printMetaLine">GPFIRE v3.0 — Fire Protection Engineering Report</p>
+    </div>
+
+    <!-- Top Action Bar -->
+    <section class="toolbar no-print" aria-label="Project Search and Actions">
+      <div class="field">
+        <label for="brandFilter">Brand Filter</label>
+        <select id="brandFilter">
+          <option value="ALL">All</option>
+          <option value="GP">GP</option>
+          <option value="TEL">TEL</option>
+        </select>
+      </div>
+      <div class="field grow">
+        <label for="projectSearch">Search Projects</label>
+        <input id="projectSearch" type="text" placeholder="Filter by code or name..." />
+      </div>
+      <div class="field grow">
+        <label for="projectSelect">Saved Projects</label>
+        <select id="projectSelect">
+          <option value="">-- Select Saved Project --</option>
+        </select>
+      </div>
+      <button type="button" class="btn" id="btnAutoFill">Auto-Fill</button>
+      <button type="button" class="btn" id="btnNewProject">+ New Project</button>
+      <button type="button" class="btn btn-primary" id="btnSaveProject">Save Project</button>
+      <button type="button" class="btn btn-danger" id="btnDeleteProject">Delete</button>
+    </section>
+
+    <div class="status-line">
+      <span>Status: <span class="status-strong" id="projectStatusBadge">New Project (Unsaved)</span></span>
+      <span id="toastMessage" aria-live="polite"></span>
+    </div>
+
+    <!-- Phase 2: Foam Demand Calculator -->
+    <section class="section" id="phase2">
+      <div class="section-head">
+        <div>
+          <h2>Phase 2 — Foam Demand Calculator</h2>
+          <div class="section-sub">NFPA 11 foam solution, concentrate, water, and reserve volume sizing</div>
+        </div>
+        <button type="button" class="btn btn-primary no-print" id="btnCalcFoam">Calculate Foam</button>
+      </div>
+      <div class="grid-4">
+        <div class="field">
+          <label for="projectCode">Project Code</label>
+          <input id="projectCode" type="text" value="GP-2026-001" />
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label for="projectName">Project Name</label>
+          <input id="projectName" type="text" placeholder="e.g., Fuel Storage Tank Farm Foam System" />
+        </div>
+        <div class="field">
+          <label for="projectClient">Client</label>
+          <input id="projectClient" type="text" placeholder="Client name" />
+        </div>
+        <div class="field">
+          <label for="projectConsultant">Consultant / Contractor</label>
+          <input id="projectConsultant" type="text" value="GREEN PEN CONSULTANCY L.L.C." />
+        </div>
+        <div class="field">
+          <label for="projectLocation">Location</label>
+          <input id="projectLocation" type="text" placeholder="Dubai / Abu Dhabi, UAE" />
+        </div>
+        <div class="field">
+          <label for="projectRevision">Revision</label>
+          <input id="projectRevision" type="text" value="Rev 00" />
+        </div>
+        <div class="field">
+          <label for="foamFlow">Solution Flow Qs (L/min)</label>
+          <input id="foamFlow" type="number" min="0" step="1" value="1800" />
+        </div>
+        <div class="field">
+          <label for="foamConc">Concentration c (%)</label>
+          <input id="foamConc" type="number" min="0.1" max="100" step="0.5" value="3" />
+        </div>
+        <div class="field">
+          <label for="foamDuration">Duration (min)</label>
+          <input id="foamDuration" type="number" min="0" step="1" value="30" />
+        </div>
+        <div class="field">
+          <label for="foamReserve">Reserve (%)</label>
+          <input id="foamReserve" type="number" min="0" step="5" value="100" />
+        </div>
+      </div>
+      <div class="results-grid">
+        <div class="metric">
+          <div class="metric-label">Foam Concentrate Required</div>
+          <div class="metric-value" id="outFoamConc">-- L</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Water Required</div>
+          <div class="metric-value" id="outFoamWater">-- L</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Concentrate w/ Reserve</div>
+          <div class="metric-value" id="outFoamConcRes">-- L</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Total Volume w/ Reserve</div>
+          <div class="metric-value" id="outFoamTotal">-- L</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 3 & 5: Hydraulic Loss Calculator -->
+    <section class="section" id="phase35">
+      <div class="section-head">
+        <div>
+          <h2>Phase 3 &amp; 5 — Hydraulic Loss Calculator</h2>
+          <div class="section-sub">Hazen-Williams / Darcy-Weisbach pipe friction, minor losses, and elevation head</div>
+        </div>
+        <button type="button" class="btn btn-primary no-print" id="btnCalcHyd">Calculate Hydraulics</button>
+      </div>
+      <div class="grid-4">
+        <div class="field">
+          <label for="hydFlow">Flow (L/min)</label>
+          <input id="hydFlow" type="number" min="0" step="1" value="1800" />
+        </div>
+        <div class="field">
+          <label for="hydLength">Pipe Length (m)</label>
+          <input id="hydLength" type="number" min="0" step="1" value="85" />
+        </div>
+        <div class="field">
+          <label for="hydMethod">Method</label>
+          <select id="hydMethod">
+            <option value="Hazen-Williams">Hazen-Williams</option>
+            <option value="Darcy-Weisbach">Darcy-Weisbach</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="hydPipeSize">Pipe Size (Sch 40)</label>
+          <select id="hydPipeSize"></select>
+        </div>
+        <div class="field">
+          <label for="hydCFactor">C-Factor</label>
+          <input id="hydCFactor" type="number" min="1" step="5" value="120" />
+        </div>
+        <div class="field">
+          <label for="hydMinorK">Minor Loss K</label>
+          <input id="hydMinorK" type="number" min="0" step="0.5" value="6.5" />
+        </div>
+        <div class="field">
+          <label for="hydElevation">Elevation (m)</label>
+          <input id="hydElevation" type="number" step="0.5" value="9.0" />
+        </div>
+        <div class="field" style="justify-content:center;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; text-transform:none; font-size:13px; color:var(--text);">
+            <input id="hydIsFoam" type="checkbox" checked />
+            Foam solution fluid properties
+          </label>
+        </div>
+      </div>
+      <div class="results-grid">
+        <div class="metric">
+          <div class="metric-label">Velocity</div>
+          <div class="metric-value" id="outHydVel">-- m/s</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Friction Loss</div>
+          <div class="metric-value" id="outHydFric">-- bar</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Minor Loss (K)</div>
+          <div class="metric-value" id="outHydMinor">-- bar</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Elevation Head</div>
+          <div class="metric-value" id="outHydElev">-- bar</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Total Pressure Drop</div>
+          <div class="metric-value" id="outHydTotal">-- bar</div>
+        </div>
+      </div>
+      <div class="note-box" id="outHydNotes">Click Calculate Hydraulics to evaluate velocity and friction gradient.</div>
+    </section>
+
+    <!-- Phase 6: Pump Duty Point Calculator -->
+    <section class="section" id="phase6">
+      <div class="section-head">
+        <div>
+          <h2>Phase 6 — Pump Duty Point Calculator</h2>
+          <div class="section-sub">Hydraulic power, brake power, and NFPA 20 / IEC motor sizing note</div>
+        </div>
+        <button type="button" class="btn btn-primary no-print" id="btnCalcPump">Calculate Pump</button>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="pumpFlow">Flow (L/min)</label>
+          <input id="pumpFlow" type="number" min="0" step="10" value="1800" />
+        </div>
+        <div class="field">
+          <label for="pumpHead">Total Dynamic Head (m)</label>
+          <input id="pumpHead" type="number" min="0" step="1" value="85" />
+        </div>
+        <div class="field">
+          <label for="pumpEff">Pump Efficiency (0–1)</label>
+          <input id="pumpEff" type="number" min="0.1" max="1" step="0.01" value="0.72" />
+        </div>
+      </div>
+      <div class="results-grid">
+        <div class="metric">
+          <div class="metric-label">Hydraulic Power</div>
+          <div class="metric-value" id="outPumpHyd">-- kW</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Brake Power</div>
+          <div class="metric-value" id="outPumpBrake">-- kW</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Recommended Motor</div>
+          <div class="metric-value" id="outPumpMotor">-- kW</div>
+        </div>
+      </div>
+      <div class="note-box" id="outPumpNote">Click Calculate Pump for NFPA 20 curve check points and IEC motor frame recommendation.</div>
+    </section>
+
+    <!-- References -->
+    <section class="section no-print" id="references">
+      <div class="section-head">
+        <div>
+          <h2>References — NFPA / UAE FLS Code</h2>
+          <div class="section-sub">Manual edition check required: confirm latest adopted edition with AHJ / Civil Defence</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="refSearch" type="text" placeholder="Search clauses..." />
+          <select id="refCategory">
+            <option value="">All Standards</option>
+            <option value="NFPA 11">NFPA 11</option>
+            <option value="NFPA 13">NFPA 13</option>
+            <option value="NFPA 15">NFPA 15</option>
+            <option value="NFPA 20">NFPA 20</option>
+            <option value="NFPA 30">NFPA 30</option>
+            <option value="UAE FLS Code">UAE FLS Code</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:14%;">Standard</th>
+              <th style="width:16%;">Clause</th>
+              <th style="width:24%;">Topic</th>
+              <th style="width:46%;">Design Summary</th>
+            </tr>
+          </thead>
+          <tbody id="refTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Phase 7 & 8: BOQ -->
+    <section class="section" id="phase78">
+      <div class="section-head">
+        <div>
+          <h2>Phase 7 &amp; 8 — Bill of Quantities (BOQ — AED)</h2>
+          <div class="section-sub">Live line calculations and formula-backed OpenPyXL Excel export (=D*E, =SUM)</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+          <button type="button" class="btn" id="btnAddBoqRow">+ Add Row</button>
+          <button type="button" class="btn btn-primary" id="btnExportBoq">Export BOQ (.xlsx)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:5%; text-align:center;">#</th>
+              <th style="width:34%;">Description</th>
+              <th style="width:9%; text-align:center;">Unit</th>
+              <th class="num" style="width:10%;">Qty</th>
+              <th class="num" style="width:14%;">Unit Rate (AED)</th>
+              <th class="num" style="width:14%;">Total (AED)</th>
+              <th style="width:10%;">Notes</th>
+              <th class="no-print" style="width:4%; text-align:center;"></th>
+            </tr>
+          </thead>
+          <tbody id="boqTableBody"></tbody>
+          <tfoot>
+            <tr>
+              <th colspan="5" style="text-align:right;">GRAND TOTAL (AED)</th>
+              <th class="num" id="boqGrandTotal">0.00</th>
+              <th colspan="2">Excl. VAT</th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Phase 9: Final Results Summary -->
+    <section class="section" id="phase9">
+      <div class="section-head">
+        <div>
+          <h2>Phase 9 — Final Results Summary</h2>
+          <div class="section-sub">Consolidated Foam, Hydraulic, Pump Duty, and BOQ outputs</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+          <button type="button" class="btn" id="btnRefreshSummary">Refresh Summary</button>
+          <button type="button" class="btn btn-primary" id="btnExportFull">Export Full Report (.xlsx)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:22%;">Phase / Module</th>
+              <th style="width:28%;">Parameter</th>
+              <th class="num" style="width:18%;">Value</th>
+              <th style="width:12%;">Unit</th>
+              <th style="width:20%;">Notes</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const BRANDS = {
+        GP: {
+          name: "GREEN PEN CONSULTANCY L.L.C.",
+          role: "Fire Protection Engineering Consultancy",
+          prefix: "GP-"
+        },
+        TEL: {
+          name: "TELE FIRE ELECTROMECHANICAL WORKS L.L.C.",
+          role: "Fire Protection Contracting & Systems",
+          prefix: "TEL-"
+        }
+      };
+
+      let state = {
+        brand: "GP",
+        projects: [],
+        currentProjectId: null,
+        foam: null,
+        hydraulic: null,
+        pump: null,
+        boq: [
+          { description: "Balanced Pressure Foam Proportioning Skid (DN100, 3% AFFF)", unit: "Set", qty: 1, unit_rate: 48500, notes: "UL/FM listed" },
+          { description: "Foam Concentrate Bladder Tank 2000L incl. AR-AFFF 3%", unit: "No.", qty: 1, unit_rate: 62000, notes: "NFPA 11" },
+          { description: "Black Steel Pipe Sch 40 DN100 incl. fittings & supports", unit: "m", qty: 85, unit_rate: 310, notes: "ASTM A53 Gr.B" }
+        ]
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function toast(msg, isError) {
+        const node = el("toastMessage");
+        node.textContent = msg;
+        node.style.color = isError ? "#b91c1c" : "#14532d";
+        if (msg) {
+          clearTimeout(toast._t);
+          toast._t = setTimeout(() => { node.textContent = ""; }, 4000);
+        }
+      }
+
+      function fmt(n, d = 2) {
+        const v = Number(n);
+        return Number.isFinite(v) ? v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) : "--";
+      }
+
+      function setBrand(brandKey, updateCodePrefix) {
+        state.brand = brandKey === "TEL" ? "TEL" : "GP";
+        document.body.setAttribute("data-brand", state.brand);
+        const meta = BRANDS[state.brand];
+        el("headerBrandName").textContent = meta.name;
+        el("headerBrandRole").textContent = "GPFIRE v3.0 — " + meta.role;
+        el("printBrandName").textContent = meta.name;
+        el("btnBrandGP").classList.toggle("active", state.brand === "GP");
+        el("btnBrandTEL").classList.toggle("active", state.brand === "TEL");
+        el("projectConsultant").value = meta.name;
+        if (updateCodePrefix) {
+          const cur = el("projectCode").value.trim().toUpperCase();
+          if (!state.currentProjectId && (cur.startsWith("GP-") || cur.startsWith("TEL-") || !cur)) {
+            el("projectCode").value = generateNextCode(state.brand);
+          }
+        }
+        updatePrintMeta();
+      }
+
+      function updatePrintMeta() {
+        const code = el("projectCode").value.trim();
+        const name = el("projectName").value.trim() || "Untitled Project";
+        const rev = el("projectRevision").value.trim() || "Rev 00";
+        el("printMetaLine").textContent = `GPFIRE v3.0  |  ${code} — ${name}  |  ${rev}  |  ${BRANDS[state.brand].name}`;
+      }
+
+      function generateNextCode(brandKey) {
+        const prefix = BRANDS[brandKey].prefix + "2026-";
+        let maxNum = 0;
+        for (const p of state.projects) {
+          const c = String(p.project_code || "").toUpperCase();
+          if (c.startsWith(prefix)) {
+            const num = parseInt(c.slice(prefix.length), 10);
+            if (!Number.isNaN(num) && num > maxNum) maxNum = num;
+          }
+        }
+        return prefix + String(maxNum + 1).padStart(3, "0");
+      }
+
+      async function loadPipeSizes() {
+        const res = await fetch("/api/hydraulic/pipe-sizes");
+        const data = await res.json();
+        const sel = el("hydPipeSize");
+        sel.textContent = "";
+        for (const p of data.pipe_sizes || []) {
+          const opt = document.createElement("option");
+          opt.value = p.dn;
+          opt.textContent = `${p.dn} (${p.nps} — ID ${p.id_mm} mm)`;
+          if (p.dn === "DN100") opt.selected = true;
+          sel.appendChild(opt);
+        }
+      }
+
+      async function loadReferences() {
+        const q = encodeURIComponent(el("refSearch").value.trim());
+        const cat = encodeURIComponent(el("refCategory").value);
+        const res = await fetch(`/api/references/nfpa?q=${q}&category=${cat}`);
+        const data = await res.json();
+        const tbody = el("refTableBody");
+        tbody.textContent = "";
+        for (const ref of data.references || []) {
+          const tr = document.createElement("tr");
+          [ref.code, ref.clause, ref.title, `${ref.summary} (${ref.edition_note})`].forEach((txt) => {
+            const td = document.createElement("td");
+            td.textContent = txt;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        }
+        if (!(data.references || []).length) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 4;
+          td.textContent = "No matching standard clauses found.";
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+        }
+      }
+
+      async function loadProjects() {
+        const res = await fetch("/api/projects");
+        const data = await res.json();
+        state.projects = data.projects || [];
+        renderProjectDropdown();
+      }
+
+      function renderProjectDropdown() {
+        const filterBrand = el("brandFilter").value;
+        const q = el("projectSearch").value.trim().toLowerCase();
+        const sel = el("projectSelect");
+        const prev = sel.value;
+        sel.textContent = "";
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "-- Select Saved Project --";
+        sel.appendChild(placeholder);
+
+        const filtered = state.projects.filter((p) => {
+          const code = String(p.project_code || "").toUpperCase();
+          if (filterBrand !== "ALL" && !code.startsWith(filterBrand + "-")) return false;
+          if (!q) return true;
+          return code.toLowerCase().includes(q) || String(p.name || "").toLowerCase().includes(q);
+        });
+
+        for (const p of filtered) {
+          const opt = document.createElement("option");
+          opt.value = p.project_code;
+          opt.textContent = `${p.project_code} — ${p.name}`;
+          sel.appendChild(opt);
+        }
+        if (prev && filtered.some((p) => p.project_code === prev)) {
+          sel.value = prev;
+        }
+      }
+
+      async function calculateFoam() {
+        const payload = {
+          solution_flow_lpm: Number(el("foamFlow").value) || 0,
+          concentration_pct: Number(el("foamConc").value) || 3,
+          duration_min: Number(el("foamDuration").value) || 0,
+          reserve_pct: Number(el("foamReserve").value) || 0
+        };
+        const res = await fetch("/api/foam/calculate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          toast(err.detail || "Foam calculation failed", true);
+          return;
+        }
+        const d = await res.json();
+        state.foam = d;
+        el("outFoamConc").textContent = `${fmt(d.concentrate_required_l, 1)} L`;
+        el("outFoamWater").textContent = `${fmt(d.water_required_l, 1)} L`;
+        el("outFoamConcRes").textContent = `${fmt(d.total_concentrate_with_reserve_l, 1)} L`;
+        el("outFoamTotal").textContent = `${fmt(d.total_with_reserve_l, 1)} L`;
+        refreshSummary();
+      }
+
+      async function calculateHydraulic() {
+        const payload = {
+          flow_lpm: Number(el("hydFlow").value) || 0,
+          pipe_length_m: Number(el("hydLength").value) || 0,
+          method: el("hydMethod").value,
+          pipe_dn: el("hydPipeSize").value || "DN100",
+          c_factor: Number(el("hydCFactor").value) || 120,
+          minor_loss_k: Number(el("hydMinorK").value) || 0,
+          elevation_m: Number(el("hydElevation").value) || 0,
+          is_foam_fluid: Boolean(el("hydIsFoam").checked)
+        };
+        const res = await fetch("/api/hydraulic/calculate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          toast(err.detail || "Hydraulic calculation failed", true);
+          return;
+        }
+        const d = await res.json();
+        state.hydraulic = d;
+        el("outHydVel").textContent = `${fmt(d.velocity_ms, 2)} m/s`;
+        el("outHydFric").textContent = `${fmt(d.friction_loss_bar, 3)} bar`;
+        el("outHydMinor").textContent = `${fmt(d.minor_loss_bar, 3)} bar`;
+        el("outHydElev").textContent = `${fmt(d.elevation_loss_bar, 3)} bar`;
+        el("outHydTotal").textContent = `${fmt(d.total_pressure_drop_bar, 3)} bar`;
+        el("outHydNotes").textContent = `${d.method} · ${d.pipe_dn} (ID ${d.pipe_id_mm} mm) · ${d.friction_loss_bar_per_m} bar/m · ${d.total_head_m} m head — ${d.notes}`;
+        refreshSummary();
+      }
+
+      async function calculatePump() {
+        const payload = {
+          flow_lpm: Number(el("pumpFlow").value) || 0,
+          head_m: Number(el("pumpHead").value) || 0,
+          efficiency: Number(el("pumpEff").value) || 0.72
+        };
+        const res = await fetch("/api/pump/duty", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          toast(err.detail || "Pump calculation failed", true);
+          return;
+        }
+        const d = await res.json();
+        state.pump = d;
+        el("outPumpHyd").textContent = `${fmt(d.hydraulic_power_kw, 2)} kW`;
+        el("outPumpBrake").textContent = `${fmt(d.brake_power_kw, 2)} kW`;
+        el("outPumpMotor").textContent = `${d.recommended_motor_kw} kW`;
+        el("outPumpNote").textContent = d.motor_sizing_note;
+        refreshSummary();
+      }
+
+      function renderBoq() {
+        const tbody = el("boqTableBody");
+        tbody.textContent = "";
+        let grandTotal = 0;
+        state.boq.forEach((row, idx) => {
+          const lineTotal = (Number(row.qty) || 0) * (Number(row.unit_rate) || 0);
+          grandTotal += lineTotal;
+
+          const tr = document.createElement("tr");
+
+          const tdIdx = document.createElement("td");
+          tdIdx.style.textAlign = "center";
+          tdIdx.textContent = String(idx + 1);
+          tr.appendChild(tdIdx);
+
+          const tdDesc = document.createElement("td");
+          const inpDesc = document.createElement("input");
+          inpDesc.type = "text";
+          inpDesc.value = row.description || "";
+          inpDesc.addEventListener("input", (e) => { state.boq[idx].description = e.target.value; });
+          tdDesc.appendChild(inpDesc);
+          tr.appendChild(tdDesc);
+
+          const tdUnit = document.createElement("td");
+          const inpUnit = document.createElement("input");
+          inpUnit.type = "text";
+          inpUnit.value = row.unit || "No.";
+          inpUnit.style.textAlign = "center";
+          inpUnit.addEventListener("input", (e) => { state.boq[idx].unit = e.target.value; });
+          tdUnit.appendChild(inpUnit);
+          tr.appendChild(tdUnit);
+
+          const tdQty = document.createElement("td");
+          tdQty.className = "num";
+          const inpQty = document.createElement("input");
+          inpQty.type = "number";
+          inpQty.step = "0.01";
+          inpQty.value = String(row.qty ?? 0);
+          inpQty.addEventListener("input", (e) => {
+            state.boq[idx].qty = Number(e.target.value) || 0;
+            updateBoqTotals();
+          });
+          tdQty.appendChild(inpQty);
+          tr.appendChild(tdQty);
+
+          const tdRate = document.createElement("td");
+          tdRate.className = "num";
+          const inpRate = document.createElement("input");
+          inpRate.type = "number";
+          inpRate.step = "0.01";
+          inpRate.value = String(row.unit_rate ?? 0);
+          inpRate.addEventListener("input", (e) => {
+            state.boq[idx].unit_rate = Number(e.target.value) || 0;
+            updateBoqTotals();
+          });
+          tdRate.appendChild(inpRate);
+          tr.appendChild(tdRate);
+
+          const tdTot = document.createElement("td");
+          tdTot.className = "num";
+          tdTot.id = `boqRowTotal_${idx}`;
+          tdTot.textContent = fmt(lineTotal, 2);
+          tr.appendChild(tdTot);
+
+          const tdNotes = document.createElement("td");
+          const inpNotes = document.createElement("input");
+          inpNotes.type = "text";
+          inpNotes.value = row.notes || "";
+          inpNotes.addEventListener("input", (e) => { state.boq[idx].notes = e.target.value; });
+          tdNotes.appendChild(inpNotes);
+          tr.appendChild(tdNotes);
+
+          const tdDel = document.createElement("td");
+          tdDel.className = "no-print";
+          tdDel.style.textAlign = "center";
+          const btnDel = document.createElement("button");
+          btnDel.type = "button";
+          btnDel.className = "btn btn-danger";
+          btnDel.style.padding = "2px 8px";
+          btnDel.textContent = "×";
+          btnDel.addEventListener("click", () => {
+            state.boq.splice(idx, 1);
+            renderBoq();
+            refreshSummary();
+          });
+          tdDel.appendChild(btnDel);
+          tr.appendChild(tdDel);
+
+          tbody.appendChild(tr);
+        });
+        el("boqGrandTotal").textContent = fmt(grandTotal, 2);
+      }
+
+      function updateBoqTotals() {
+        let sum = 0;
+        state.boq.forEach((row, idx) => {
+          const t = (Number(row.qty) || 0) * (Number(row.unit_rate) || 0);
+          sum += t;
+          const cell = el(`boqRowTotal_${idx}`);
+          if (cell) cell.textContent = fmt(t, 2);
+        });
+        el("boqGrandTotal").textContent = fmt(sum, 2);
+        refreshSummary();
+      }
+
+      function refreshSummary() {
+        const tbody = el("summaryTableBody");
+        tbody.textContent = "";
+        const boqSum = state.boq.reduce((acc, r) => acc + (Number(r.qty) || 0) * (Number(r.unit_rate) || 0), 0);
+
+        const rows = [];
+        if (state.foam) {
+          rows.push(["Phase 2 — Foam", "Concentrate Required", fmt(state.foam.concentrate_required_l, 1), "L", `${state.foam.concentration_pct}% for ${state.foam.duration_min} min`]);
+          rows.push(["Phase 2 — Foam", "Water Required", fmt(state.foam.water_required_l, 1), "L", `Qs = ${state.foam.solution_flow_lpm} L/min`]);
+          rows.push(["Phase 2 — Foam", "Total w/ Reserve", fmt(state.foam.total_with_reserve_l, 1), "L", `Reserve: ${state.foam.reserve_pct}%`]);
+        }
+        if (state.hydraulic) {
+          rows.push(["Phase 3 & 5 — Hydraulic", "Velocity", fmt(state.hydraulic.velocity_ms, 2), "m/s", `${state.hydraulic.pipe_dn} Sch 40`]);
+          rows.push(["Phase 3 & 5 — Hydraulic", "Friction Loss", fmt(state.hydraulic.friction_loss_bar, 3), "bar", `${state.hydraulic.method}`]);
+          rows.push(["Phase 3 & 5 — Hydraulic", "Total Pressure Drop", fmt(state.hydraulic.total_pressure_drop_bar, 3), "bar", `${state.hydraulic.total_head_m} m head`]);
+        }
+        if (state.pump) {
+          rows.push(["Phase 6 — Pump Duty", "Hydraulic Power", fmt(state.pump.hydraulic_power_kw, 2), "kW", `${state.pump.flow_lpm} L/min @ ${state.pump.head_m} m`]);
+          rows.push(["Phase 6 — Pump Duty", "Brake Power", fmt(state.pump.brake_power_kw, 2), "kW", `Eff: ${state.pump.efficiency}`]);
+          rows.push(["Phase 6 — Pump Duty", "Recommended Motor", String(state.pump.recommended_motor_kw), "kW", "IEC frame (15% margin)"]);
+        }
+        rows.push(["Phase 7 & 8 — BOQ", "Grand Total", fmt(boqSum, 2), "AED", `${state.boq.length} line items`]);
+
+        for (const r of rows) {
+          const tr = document.createElement("tr");
+          r.forEach((txt, i) => {
+            const td = document.createElement("td");
+            if (i === 2) td.className = "num";
+            td.textContent = txt;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        }
+        updatePrintMeta();
+      }
+
+      function gatherPayload() {
+        return {
+          project_code: el("projectCode").value.trim().toUpperCase(),
+          name: el("projectName").value.trim(),
+          client: el("projectClient").value.trim(),
+          consultant: el("projectConsultant").value.trim(),
+          location: el("projectLocation").value.trim(),
+          revision: el("projectRevision").value.trim() || "Rev 00",
+          review_status: "Saved",
+          data: {
+            brand: state.brand,
+            foam_inputs: {
+              solution_flow_lpm: Number(el("foamFlow").value) || 0,
+              concentration_pct: Number(el("foamConc").value) || 3,
+              duration_min: Number(el("foamDuration").value) || 0,
+              reserve_pct: Number(el("foamReserve").value) || 0
+            },
+            hydraulic_inputs: {
+              flow_lpm: Number(el("hydFlow").value) || 0,
+              pipe_length_m: Number(el("hydLength").value) || 0,
+              method: el("hydMethod").value,
+              pipe_dn: el("hydPipeSize").value,
+              c_factor: Number(el("hydCFactor").value) || 120,
+              minor_loss_k: Number(el("hydMinorK").value) || 0,
+              elevation_m: Number(el("hydElevation").value) || 0,
+              is_foam_fluid: Boolean(el("hydIsFoam").checked)
+            },
+            pump_inputs: {
+              flow_lpm: Number(el("pumpFlow").value) || 0,
+              head_m: Number(el("pumpHead").value) || 0,
+              efficiency: Number(el("pumpEff").value) || 0.72
+            },
+            boq: state.boq
+          }
+        };
+      }
+
+      async function saveProject() {
+        const payload = gatherPayload();
+        if (!payload.project_code || !payload.name) {
+          toast("Project Code and Project Name are required to save.", true);
+          return;
+        }
+        const res = await fetch("/api/projects", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          toast(err.detail || "Save failed", true);
+          return;
+        }
+        const data = await res.json();
+        state.currentProjectId = data.id;
+        el("projectStatusBadge").textContent = `Saved (${data.action === "updated" ? "Updated" : "Created"}: ${data.project_code})`;
+        toast(`Project ${data.project_code} ${data.action}.`);
+        await loadProjects();
+        el("projectSelect").value = data.project_code;
+      }
+
+      async function autoFillProject() {
+        const code = el("projectSelect").value || el("projectCode").value.trim();
+        if (!code) {
+          toast("Select a saved project from the dropdown first.", true);
+          return;
+        }
+        const res = await fetch(`/api/projects/by-code/${encodeURIComponent(code)}`);
+        if (!res.ok) {
+          toast(`Project '${code}' not found.`, true);
+          return;
+        }
+        const { project } = await res.json();
+        state.currentProjectId = project.id;
+        const pData = project.data || {};
+        setBrand(pData.brand || (project.project_code.startsWith("TEL-") ? "TEL" : "GP"), false);
+
+        el("projectCode").value = project.project_code;
+        el("projectName").value = project.name || "";
+        el("projectClient").value = project.client || "";
+        el("projectConsultant").value = project.consultant || BRANDS[state.brand].name;
+        el("projectLocation").value = project.location || "";
+        el("projectRevision").value = project.revision || "Rev 00";
+
+        if (pData.foam_inputs) {
+          el("foamFlow").value = pData.foam_inputs.solution_flow_lpm ?? 0;
+          el("foamConc").value = pData.foam_inputs.concentration_pct ?? 3;
+          el("foamDuration").value = pData.foam_inputs.duration_min ?? 30;
+          el("foamReserve").value = pData.foam_inputs.reserve_pct ?? 100;
+        }
+        if (pData.hydraulic_inputs) {
+          el("hydFlow").value = pData.hydraulic_inputs.flow_lpm ?? 0;
+          el("hydLength").value = pData.hydraulic_inputs.pipe_length_m ?? 0;
+          el("hydMethod").value = pData.hydraulic_inputs.method || "Hazen-Williams";
+          if (pData.hydraulic_inputs.pipe_dn) el("hydPipeSize").value = pData.hydraulic_inputs.pipe_dn;
+          el("hydCFactor").value = pData.hydraulic_inputs.c_factor ?? 120;
+          el("hydMinorK").value = pData.hydraulic_inputs.minor_loss_k ?? 0;
+          el("hydElevation").value = pData.hydraulic_inputs.elevation_m ?? 0;
+          el("hydIsFoam").checked = Boolean(pData.hydraulic_inputs.is_foam_fluid);
+        }
+        if (pData.pump_inputs) {
+          el("pumpFlow").value = pData.pump_inputs.flow_lpm ?? 0;
+          el("pumpHead").value = pData.pump_inputs.head_m ?? 0;
+          el("pumpEff").value = pData.pump_inputs.efficiency ?? 0.72;
+        }
+        if (Array.isArray(pData.boq)) {
+          state.boq = pData.boq;
+          renderBoq();
+        }
+        el("projectStatusBadge").textContent = `Loaded (${project.project_code} · ${project.revision})`;
+        await Promise.all([calculateFoam(), calculateHydraulic(), calculatePump()]);
+        refreshSummary();
+        toast(`Auto-filled ${project.project_code} and refreshed calculations.`);
+      }
+
+      function newProject() {
+        state.currentProjectId = null;
+        el("projectCode").value = generateNextCode(state.brand);
+        el("projectName").value = "";
+        el("projectClient").value = "";
+        el("projectConsultant").value = BRANDS[state.brand].name;
+        el("projectLocation").value = "";
+        el("projectRevision").value = "Rev 00";
+        el("projectSelect").value = "";
+        el("projectStatusBadge").textContent = "New Project (Unsaved)";
+        el("foamFlow").value = "1800";
+        el("foamConc").value = "3";
+        el("foamDuration").value = "30";
+        el("foamReserve").value = "100";
+        el("hydFlow").value = "1800";
+        el("hydLength").value = "85";
+        el("hydCFactor").value = "120";
+        el("hydMinorK").value = "6.5";
+        el("hydElevation").value = "9.0";
+        el("pumpFlow").value = "1800";
+        el("pumpHead").value = "85";
+        el("pumpEff").value = "0.72";
+        state.boq = [{ description: "", unit: "No.", qty: 1, unit_rate: 0, notes: "" }];
+        renderBoq();
+        refreshSummary();
+        el("projectName").focus();
+        toast(`Ready for ${el("projectCode").value}.`);
+      }
+
+      async function deleteProject() {
+        if (!state.currentProjectId) {
+          toast("Load a saved project before deleting.", true);
+          return;
+        }
+        const res = await fetch(`/api/projects/${state.currentProjectId}`, { method: "DELETE" });
+        if (!res.ok) {
+          toast("Delete failed.", true);
+          return;
+        }
+        await loadProjects();
+        newProject();
+        toast("Project deleted.");
+      }
+
+      async function downloadExcel(endpoint, filenameSuffix) {
+        const body = {
+          brand: state.brand,
+          project_code: el("projectCode").value.trim() || `${BRANDS[state.brand].prefix}2026-001`,
+          project_name: el("projectName").value.trim() || "Untitled Project",
+          client: el("projectClient").value.trim(),
+          consultant: el("projectConsultant").value.trim(),
+          location: el("projectLocation").value.trim(),
+          revision: el("projectRevision").value.trim() || "Rev 00",
+          items: state.boq,
+          foam: state.foam || {},
+          hydraulic: state.hydraulic || {},
+          pump: state.pump || {}
+        };
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+          toast("Excel export failed.", true);
+          return;
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${body.project_code}_${filenameSuffix}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast(`Exported ${a.download}`);
+      }
+
+      function wireEvents() {
+        el("btnBrandGP").addEventListener("click", () => setBrand("GP", true));
+        el("btnBrandTEL").addEventListener("click", () => setBrand("TEL", true));
+        el("brandFilter").addEventListener("change", renderProjectDropdown);
+        el("projectSearch").addEventListener("input", renderProjectDropdown);
+        el("btnAutoFill").addEventListener("click", autoFillProject);
+        el("btnNewProject").addEventListener("click", newProject);
+        el("btnSaveProject").addEventListener("click", saveProject);
+        el("btnDeleteProject").addEventListener("click", deleteProject);
+        el("btnCalcFoam").addEventListener("click", calculateFoam);
+        el("btnCalcHyd").addEventListener("click", calculateHydraulic);
+        el("btnCalcPump").addEventListener("click", calculatePump);
+        el("refSearch").addEventListener("input", loadReferences);
+        el("refCategory").addEventListener("change", loadReferences);
+        el("btnAddBoqRow").addEventListener("click", () => {
+          state.boq.push({ description: "", unit: "No.", qty: 1, unit_rate: 0, notes: "" });
+          renderBoq();
+          refreshSummary();
+        });
+        el("btnExportBoq").addEventListener("click", () => downloadExcel("/api/export/boq", "BOQ"));
+        el("btnExportFull").addEventListener("click", () => downloadExcel("/api/export/xlsx", "Report"));
+        el("btnRefreshSummary").addEventListener("click", refreshSummary);
+        el("btnPrintPdf").addEventListener("click", () => { updatePrintMeta(); window.print(); });
+      }
+
+      async function boot() {
+        wireEvents();
+        renderBoq();
+        await Promise.all([loadPipeSizes(), loadReferences(), loadProjects()]);
+        await Promise.all([calculateFoam(), calculateHydraulic(), calculatePump()]);
+        setBrand("GP", false);
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

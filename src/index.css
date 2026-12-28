@@ -1,0 +1,298 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Canvas & structural surfaces (Light) */
+  --app-bg: #f6f8f7;
+  --surface: #ffffff;
+  --surface-subtle: #f1f5f3;
+  --surface-hover: #f4f7f5;
+  --border-subtle: #dce4df;
+  --border-strong: #c2cec7;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Green Pen (GP-) Light */
+  --brand-primary: #14532d;
+  --brand-hover: #166534;
+  --brand-on-primary: #ffffff;
+  --brand-text: #14532d;
+  --brand-tint: #ecfdf5;
+  --brand-border: #bbf7d0;
+  --brand-accent: #15803d;
+  --brand-accent-text: #166534;
+  --brand-ring: rgba(20, 83, 45, 0.25);
+}
+
+/* Tele Fire (TEL-) Light — Deep Maroon with Subtle Gold */
+[data-brand="TEL"] {
+  --app-bg: #f9f6f5;
+  --surface: #ffffff;
+  --surface-subtle: #f5efed;
+  --surface-hover: #f7f1f0;
+  --border-subtle: #e5d8d5;
+  --border-strong: #d1bbb6;
+
+  --brand-primary: #7f1d1d;
+  --brand-hover: #661313;
+  --brand-on-primary: #ffffff;
+  --brand-text: #7f1d1d;
+  --brand-tint: #fdf3f2;
+  --brand-border: #eac4be;
+  --brand-accent: #b45309;
+  --brand-accent-text: #92400e;
+  --brand-ring: rgba(127, 29, 29, 0.25);
+}
+
+/* Green Pen (GP-) Dark — Deep Forest Slate with Crisp Emerald */
+.dark {
+  color-scheme: dark;
+  --app-bg: #0b120f;
+  --surface: #121c18;
+  --surface-subtle: #182520;
+  --surface-hover: #1d2c26;
+  --border-subtle: #243830;
+  --border-strong: #324e43;
+  --text-primary: #f1f5f3;
+  --text-secondary: #cbd5d0;
+  --text-muted: #93a79e;
+
+  --brand-primary: #15803d;
+  --brand-hover: #16a34a;
+  --brand-on-primary: #ffffff;
+  --brand-text: #4ade80;
+  --brand-tint: rgba(22, 163, 74, 0.14);
+  --brand-border: rgba(74, 222, 128, 0.34);
+  --brand-accent: #22c55e;
+  --brand-accent-text: #86efac;
+  --brand-ring: rgba(74, 222, 128, 0.35);
+}
+
+/* Tele Fire (TEL-) Dark — Deep Maroon/Obsidian with Rich Gold Accents */
+.dark[data-brand="TEL"],
+.dark [data-brand="TEL"] {
+  --app-bg: #12090a;
+  --surface: #1c0e10;
+  --surface-subtle: #261416;
+  --surface-hover: #2f191c;
+  --border-subtle: #422226;
+  --border-strong: #5c3035;
+  --text-primary: #f7f1ee;
+  --text-secondary: #dfd0ca;
+  --text-muted: #b79c94;
+
+  --brand-primary: #991b1b;
+  --brand-hover: #b91c1c;
+  --brand-on-primary: #fffaf0;
+  --brand-text: #e4b95b;
+  --brand-tint: rgba(212, 175, 55, 0.11);
+  --brand-border: rgba(228, 185, 91, 0.38);
+  --brand-accent: #d4af37;
+  --brand-accent-text: #f0cf7b;
+  --brand-ring: rgba(228, 185, 91, 0.36);
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--app-bg);
+  color: var(--text-primary);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Semantic surface & brand utility classes */
+.app-canvas {
+  background-color: var(--app-bg);
+  color: var(--text-primary);
+}
+.app-surface {
+  background-color: var(--surface);
+  color: var(--text-primary);
+}
+.app-surface-subtle {
+  background-color: var(--surface-subtle);
+}
+.app-row-hover:hover {
+  background-color: var(--surface-hover);
+}
+.app-border {
+  border-color: var(--border-subtle);
+}
+.app-border-strong {
+  border-color: var(--border-strong);
+}
+.app-text {
+  color: var(--text-primary);
+}
+.app-text-secondary {
+  color: var(--text-secondary);
+}
+.app-text-muted {
+  color: var(--text-muted);
+}
+
+.app-input {
+  background-color: var(--surface);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.app-input:focus {
+  outline: none;
+  border-color: var(--brand-text);
+  box-shadow: 0 0 0 2px var(--brand-ring);
+}
+.app-input::placeholder {
+  color: var(--text-muted);
+}
+
+.brand-bg {
+  background-color: var(--brand-primary);
+  color: var(--brand-on-primary);
+}
+.brand-bg-hover:hover {
+  background-color: var(--brand-hover);
+}
+.brand-text {
+  color: var(--brand-text);
+}
+.brand-accent-text {
+  color: var(--brand-accent-text);
+}
+.brand-accent-bg {
+  background-color: var(--brand-accent);
+}
+.brand-tint-bg {
+  background-color: var(--brand-tint);
+}
+.brand-border {
+  border-color: var(--brand-primary);
+}
+.brand-accent-border {
+  border-color: var(--brand-accent);
+}
+.brand-soft-border {
+  border-color: var(--brand-border);
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  /* Force clean light mode variables for PDF export regardless of active dark theme */
+  :root,
+  .dark,
+  [data-brand="GP"],
+  .dark[data-brand="GP"],
+  .dark [data-brand="GP"] {
+    color-scheme: light !important;
+    --app-bg: #ffffff !important;
+    --surface: #ffffff !important;
+    --surface-subtle: #f8fafc !important;
+    --surface-hover: #f8fafc !important;
+    --border-subtle: #cbd5e1 !important;
+    --border-strong: #94a3b8 !important;
+    --text-primary: #0f172a !important;
+    --text-secondary: #334155 !important;
+    --text-muted: #475569 !important;
+    --brand-primary: #14532d !important;
+    --brand-hover: #14532d !important;
+    --brand-on-primary: #ffffff !important;
+    --brand-text: #14532d !important;
+    --brand-tint: #ecfdf5 !important;
+    --brand-border: #bbf7d0 !important;
+    --brand-accent: #15803d !important;
+    --brand-accent-text: #166534 !important;
+  }
+
+  [data-brand="TEL"],
+  .dark[data-brand="TEL"],
+  .dark [data-brand="TEL"] {
+    color-scheme: light !important;
+    --app-bg: #ffffff !important;
+    --surface: #ffffff !important;
+    --surface-subtle: #faf6f5 !important;
+    --surface-hover: #faf6f5 !important;
+    --border-subtle: #d6c5c1 !important;
+    --border-strong: #b49a94 !important;
+    --text-primary: #0f172a !important;
+    --text-secondary: #334155 !important;
+    --text-muted: #475569 !important;
+    --brand-primary: #7f1d1d !important;
+    --brand-hover: #7f1d1d !important;
+    --brand-on-primary: #ffffff !important;
+    --brand-text: #7f1d1d !important;
+    --brand-tint: #fdf3f2 !important;
+    --brand-border: #eac4be !important;
+    --brand-accent: #b45309 !important;
+    --brand-accent-text: #92400e !important;
+  }
+
+  html,
+  body,
+  .app-canvas,
+  .app-surface,
+  .app-surface-subtle {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 10.5px;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-section {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none !important;
+    margin-bottom: 12px !important;
+    padding: 12px !important;
+  }
+
+  table {
+    table-layout: fixed !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  th,
+  td {
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    padding: 5px 6px !important;
+    font-size: 9.5px !important;
+    color: #0f172a !important;
+  }
+
+  input,
+  select {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+}
